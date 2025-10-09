@@ -635,6 +635,18 @@ const MindStrideApp = () => {
     }}
     className="p-1 hover:bg-gray-800 rounded-lg transition-colors"
   >
+    <Bookmark className="w-5 h-5 text-yellow-400" />
+  </button>
+</div>
+
+  {/* Bookmark Icon */}
+  <button
+    onClick={(e) => {
+      e.stopPropagation(); // prevent opening course
+      toggleBookmark(course.id);
+    }}
+    className="p-1 hover:bg-gray-800 rounded-lg transition-colors"
+  >
     <Bookmark className={`w-5 h-5 ${isBookmarked ? "text-yellow-400 fill-yellow-400" : "text-gray-500"}`} />
 
   </button>
