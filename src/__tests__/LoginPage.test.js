@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import LoginPage from "../pages/LoginPage";
-
+window.alert = jest.fn();
 test("renders login form and handles correct credentials", () => {
   // Arrange
   localStorage.setItem(
@@ -23,7 +23,7 @@ test("renders login form and handles correct credentials", () => {
     target: { value: "Pwd@99" },
   });
 
-  fireEvent.click(screen.getByText(/Login/i));
+  fireEvent.click(screen.getByRole("button", { name: /login/i }));
 
   // Assert
   expect(localStorage.getItem("loggedInUser")).toContain("Nmvk");

@@ -1,8 +1,13 @@
-import { render, screen } from '@testing-library/react';
-import App from './App';
+import { render, screen } from "@testing-library/react";
+import App from "./App";
 
-test('renders learn react link', () => {
+test("renders MindStride homepage with Login and Signup buttons", () => {
   render(<App />);
-  const linkElement = screen.getByText(/learn react/i);
-  expect(linkElement).toBeInTheDocument();
+
+  // Verify homepage text
+  expect(screen.getByText(/Welcome to MindStride/i)).toBeInTheDocument();
+
+  // Verify buttons
+  expect(screen.getByText(/Log In/i)).toBeInTheDocument();
+  expect(screen.getByText(/Sign Up/i)).toBeInTheDocument();
 });

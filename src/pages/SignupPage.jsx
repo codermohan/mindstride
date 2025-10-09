@@ -36,7 +36,7 @@ function SignupPage() {
             <input
               id="password"
               type="password"
-              placeholder="********"
+              placeholder="password"
               className="w-full px-3 py-2 border rounded"
             />
           </div>
