@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Bookmark } from "lucide-react";
 import SearchFilter from './SearchFilter';
 import { 
   Bell, Brain, BookOpen, TrendingUp, Star, Zap, CheckCircle, X, 
@@ -123,6 +124,25 @@ const MindStrideApp = () => {
   };
 
   const completeCourse = (courseId) => {
+	  const toggleBookmark = (courseId) => {
+  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
+  if (!loggedInUser) return;
+
+  const key = `bookmarks_${loggedInUser.username}`;
+  const existing = JSON.parse(localStorage.getItem(key) || "[]");
+
+  const isBookmarked = existing.some(b => b.courseId === courseId);
+  let updated;
+
+  if (isBookmarked) {
+    updated = existing.filter(b => b.courseId !== courseId);
+  } else {
+    updated = [...existing, { courseId, bookmarkedAt: new Date().toISOString() }];
+  }
+
+  localStorage.setItem(key, JSON.stringify(updated));
+};
+
     const course = learningContent.find(c => c.id === courseId);
     
     const newProgress = {
@@ -605,11 +625,20 @@ const MindStrideApp = () => {
                 }`}
               >
                 <div className="flex items-start justify-between mb-3">
-                  <span className="text-xs font-semibold text-cyan-400">{course.category}</span>
-                  {userProgress[course.id]?.completed && (
-                    <CheckCircle className="w-5 h-5 text-green-500" />
-                  )}
-                </div>
+  <span className="text-xs font-semibold text-cyan-400">{course.category}</span>
+
+  {/* Bookmark Icon */}
+  <button
+    onClick={(e) => {
+      e.stopPropagation(); // prevent opening course
+      toggleBookmark(course.id);
+    }}
+    className="p-1 hover:bg-gray-800 rounded-lg transition-colors"
+  >
+    <Bookmark className={`w-5 h-5 ${isBookmarked ? "text-yellow-400 fill-yellow-400" : "text-gray-500"}`} />
+
+  </button>
+</div>
                 <h4 className="font-bold text-lg mb-2">{course.title}</h4>
                 <p className="text-gray-400 text-sm mb-3">{course.duration} • {course.difficulty}</p>
                 <div className="flex items-center gap-2">
@@ -624,6 +653,16 @@ const MindStrideApp = () => {
             ))}
           </div>
         </div>
+		{/* Bottom Navigation Bar */}
+<div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 py-4 flex justify-center">
+  <button
+    onClick={() => navigate("/bookmarks")}
+    className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-purple-500 text-white px-6 py-3 rounded-full font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all transform hover:scale-105 shadow-lg"
+  >
+    <Bookmark className="w-5 h-5" />
+    My Bookmarks
+  </button>
+</div>
       </div>
     </div>
   );
