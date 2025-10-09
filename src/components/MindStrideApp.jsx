@@ -1,19 +1,15 @@
 
 import React, { useState, useEffect } from 'react';
-import { Bell, Brain, BookOpen, TrendingUp, Star, Zap, CheckCircle, X, LogOut, Crown, PlayCircle, FastForward } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import SearchFilter from './SearchFilter';
+import { 
+  Bell, Brain, BookOpen, TrendingUp, Star, Zap, CheckCircle, X, 
+  LogOut, Crown, PlayCircle, FastForward, Trophy, BarChart3, User 
+} from 'lucide-react';
 
 const MindStrideApp = () => {
-  const [user, setUser] = useState(null);
-  const [selectedCourse, setSelectedCourse] = useState(null);
-  const [notifications, setNotifications] = useState([]);
-  const [userProgress, setUserProgress] = useState({});
-  const [aiRecommendations, setAiRecommendations] = useState([]);
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [showUpgrade, setShowUpgrade] = useState(false);
-  const [showAd, setShowAd] = useState(false);
-  const [adCountdown, setAdCountdown] = useState(5);
-
-  // Learning content database
+  const navigate = useNavigate();
+   // Learning content database
   const learningContent = [
     { id: 1, title: 'JavaScript Essentials', category: 'Programming', duration: '5 min', difficulty: 'Beginner', content: 'Master variables, functions, and ES6+ features in bite-sized lessons' },
     { id: 2, title: 'CSS Mastery', category: 'Web Design', duration: '4 min', difficulty: 'Beginner', content: 'Learn flexbox, grid, and modern CSS techniques' },
@@ -32,6 +28,18 @@ const MindStrideApp = () => {
     { id: 15, title: 'Cybersecurity 101', category: 'Security', duration: '8 min', difficulty: 'Intermediate', content: 'Web security and ethical hacking' },
   ];
 
+  const [user, setUser] = useState(null);
+  const [selectedCourse, setSelectedCourse] = useState(null);
+  const [filteredCourses, setFilteredCourses] = useState(learningContent);
+  const [notifications, setNotifications] = useState([]);
+  const [userProgress, setUserProgress] = useState({});
+  const [aiRecommendations, setAiRecommendations] = useState([]);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const [showAd, setShowAd] = useState(false);
+  const [adCountdown, setAdCountdown] = useState(5);
+
+ 
   // AI Pattern Learning System
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -323,48 +331,84 @@ const MindStrideApp = () => {
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
       <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-lg sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Brain className="w-8 h-8 text-cyan-400" />
-              <Zap className="w-4 h-4 text-purple-500 absolute -top-1 -right-1" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold">MindStride</h1>
-              <p className="text-xs text-cyan-400">One step ahead</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            {user.plan === 'free' && (
-              <button
-                onClick={() => setShowUpgrade(true)}
-                className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all"
-              >
-                <Crown className="w-4 h-4" />
-                Go Premium
-              </button>
-            )}
-            
-            <button
-              onClick={() => setShowNotifications(!showNotifications)}
-              className="relative p-2 hover:bg-gray-800 rounded-lg transition-colors"
-            >
-              <Bell className="w-6 h-6" />
-              {notifications.length > 0 && (
-                <span className="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
-              )}
-            </button>
-            
-            <button
-              onClick={() => setUser(null)}
-              className="p-2 hover:bg-gray-800 rounded-lg transition-colors"
-            >
-              <LogOut className="w-6 h-6" />
-            </button>
-          </div>
+  <div className="max-w-7xl mx-auto px-4 py-4">
+    <div className="flex items-center justify-between">
+      <div className="flex items-center gap-3">
+        <div className="relative cursor-pointer" onClick={() => navigate('/app')}>
+          <Brain className="w-8 h-8 text-cyan-400" />
+          <Zap className="w-4 h-4 text-purple-500 absolute -top-1 -right-1" />
         </div>
-      </header>
+        <div>
+          <h1 className="text-2xl font-bold cursor-pointer" onClick={() => navigate('/app')}>
+            MindStride
+          </h1>
+          <p className="text-xs text-cyan-400">One step ahead</p>
+        </div>
+      </div>
+
+      {/* Navigation Menu */}
+      <nav className="hidden md:flex items-center gap-2">
+        <button
+          onClick={() => navigate('/app')}
+          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+        >
+          <BookOpen className="w-4 h-4" />
+          Courses
+        </button>
+        <button
+          onClick={() => navigate('/challenges')}
+          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+        >
+          <Trophy className="w-4 h-4 text-yellow-400" />
+          Challenges
+        </button>
+        <button
+          onClick={() => navigate('/analytics')}
+          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+        >
+          <BarChart3 className="w-4 h-4 text-cyan-400" />
+          Analytics
+        </button>
+        <button
+          onClick={() => navigate('/profile')}
+          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+        >
+          <User className="w-4 h-4 text-purple-400" />
+          Profile
+        </button>
+      </nav>
+      
+      <div className="flex items-center gap-4">
+        {user.plan === 'free' && (
+          <button
+            onClick={() => setShowUpgrade(true)}
+            className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all"
+          >
+            <Crown className="w-4 h-4" />
+            Go Premium
+          </button>
+        )}
+        
+        <button
+          onClick={() => setShowNotifications(!showNotifications)}
+          className="relative p-2 hover:bg-gray-800 rounded-lg transition-colors"
+        >
+          <Bell className="w-6 h-6" />
+          {notifications.length > 0 && (
+            <span className="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
+          )}
+        </button>
+        
+        <button
+          onClick={() => navigate('/profile')}
+          className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-purple-500 rounded-full flex items-center justify-center font-bold hover:scale-110 transition-transform"
+        >
+          {user.name?.charAt(0).toUpperCase()}
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
 
       {/* Notifications Panel */}
       {showNotifications && (
@@ -543,10 +587,14 @@ const MindStrideApp = () => {
         )}
 
         {/* All Courses */}
+		<SearchFilter 
+  courses={learningContent} 
+  onFilteredResults={setFilteredCourses} 
+/>
         <div>
           <h3 className="text-2xl font-bold mb-4">All Courses</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {learningContent.map(course => (
+            {filteredCourses.map(course => (
               <div
                 key={course.id}
                 onClick={() => setSelectedCourse(course)}

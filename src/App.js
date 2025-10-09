@@ -5,9 +5,12 @@ import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import MindStrideApp from "./components/MindStrideApp";
+import ProfilePage from "./pages/ProfilePage";
+import AnalyticsPage from "./pages/AnalyticsPage";
+import DailyChallengePage from "./pages/DailyChallengePage";
 
 const App = () => {
-  // ensures your demo account (Nmvk / Pwd@99) exists in localStorage
+  // Ensures your demo account (Nmvk / Pwd@99) exists in localStorage
   useEffect(() => {
     setupDemoUser();
   }, []);
@@ -19,6 +22,9 @@ const App = () => {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/app" element={<MindStrideApp />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/analytics" element={<AnalyticsPage />} />
+        <Route path="/challenges" element={<DailyChallengePage />} />
       </Routes>
     </Router>
   );
