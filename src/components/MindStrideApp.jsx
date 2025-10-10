@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark } from "lucide-react";
@@ -10,7 +9,8 @@ import {
 
 const MindStrideApp = () => {
   const navigate = useNavigate();
-   // Learning content database
+  
+  // Learning content database
   const learningContent = [
     { id: 1, title: 'JavaScript Essentials', category: 'Programming', duration: '5 min', difficulty: 'Beginner', content: 'Master variables, functions, and ES6+ features in bite-sized lessons' },
     { id: 2, title: 'CSS Mastery', category: 'Web Design', duration: '4 min', difficulty: 'Beginner', content: 'Learn flexbox, grid, and modern CSS techniques' },
@@ -39,10 +39,17 @@ const MindStrideApp = () => {
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showAd, setShowAd] = useState(false);
   const [adCountdown, setAdCountdown] = useState(5);
+  const [bookmarks, setBookmarks] = useState([]); // ADD THIS STATE
 
- 
+  // Load bookmarks when user changes
+  useEffect(() => {
+    if (user) {
+      const savedBookmarks = JSON.parse(localStorage.getItem(`bookmarks_${user.username}`) || '[]');
+      setBookmarks(savedBookmarks);
+    }
+  }, [user]);
+
   // AI Pattern Learning System
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (user) {
       const storedPatterns = JSON.parse(localStorage.getItem(`userPatterns_${user.email}`) || '{}');
@@ -96,7 +103,7 @@ const MindStrideApp = () => {
   };
 
   const handleLogin = (email, plan) => {
-    const userData = { email, plan, name: email.split('@')[0] };
+    const userData = { email, plan, name: email.split('@')[0], username: email.split('@')[0] };
     setUser(userData);
     const savedProgress = JSON.parse(localStorage.getItem(`progress_${email}`) || '{}');
     setUserProgress(savedProgress);
@@ -123,26 +130,31 @@ const MindStrideApp = () => {
     setAdCountdown(5);
   };
 
+  // BOOKMARK FUNCTIONS - MOVED TO CORRECT LOCATION
+  const toggleBookmark = (courseId) => {
+    if (!user) return;
+
+    const isBookmarked = bookmarks.some(b => b.courseId === courseId);
+    let updatedBookmarks;
+
+    if (isBookmarked) {
+      updatedBookmarks = bookmarks.filter(b => b.courseId !== courseId);
+    } else {
+      updatedBookmarks = [...bookmarks, { 
+        courseId, 
+        bookmarkedAt: new Date().toISOString() 
+      }];
+    }
+
+    setBookmarks(updatedBookmarks);
+    localStorage.setItem(`bookmarks_${user.username}`, JSON.stringify(updatedBookmarks));
+  };
+
+  const isBookmarked = (courseId) => {
+    return bookmarks.some(b => b.courseId === courseId);
+  };
+
   const completeCourse = (courseId) => {
-	  const toggleBookmark = (courseId) => {
-  const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser"));
-  if (!loggedInUser) return;
-
-  const key = `bookmarks_${loggedInUser.username}`;
-  const existing = JSON.parse(localStorage.getItem(key) || "[]");
-
-  const isBookmarked = existing.some(b => b.courseId === courseId);
-  let updated;
-
-  if (isBookmarked) {
-    updated = existing.filter(b => b.courseId !== courseId);
-  } else {
-    updated = [...existing, { courseId, bookmarkedAt: new Date().toISOString() }];
-  }
-
-  localStorage.setItem(key, JSON.stringify(updated));
-};
-
     const course = learningContent.find(c => c.id === courseId);
     
     const newProgress = {
@@ -348,87 +360,94 @@ const MindStrideApp = () => {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <div className="min-h-screen bg-black text-white pb-24">
       {/* Header */}
       <header className="border-b border-gray-800 bg-gray-900/50 backdrop-blur-lg sticky top-0 z-50">
-  <div className="max-w-7xl mx-auto px-4 py-4">
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <div className="relative cursor-pointer" onClick={() => navigate('/app')}>
-          <Brain className="w-8 h-8 text-cyan-400" />
-          <Zap className="w-4 h-4 text-purple-500 absolute -top-1 -right-1" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold cursor-pointer" onClick={() => navigate('/app')}>
-            MindStride
-          </h1>
-          <p className="text-xs text-cyan-400">One step ahead</p>
-        </div>
-      </div>
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="relative cursor-pointer" onClick={() => navigate('/app')}>
+                <Brain className="w-8 h-8 text-cyan-400" />
+                <Zap className="w-4 h-4 text-purple-500 absolute -top-1 -right-1" />
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold cursor-pointer" onClick={() => navigate('/app')}>
+                  MindStride
+                </h1>
+                <p className="text-xs text-cyan-400">One step ahead</p>
+              </div>
+            </div>
 
-      {/* Navigation Menu */}
-      <nav className="hidden md:flex items-center gap-2">
-        <button
-          onClick={() => navigate('/app')}
-          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
-        >
-          <BookOpen className="w-4 h-4" />
-          Courses
-        </button>
-        <button
-          onClick={() => navigate('/challenges')}
-          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
-        >
-          <Trophy className="w-4 h-4 text-yellow-400" />
-          Challenges
-        </button>
-        <button
-          onClick={() => navigate('/analytics')}
-          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
-        >
-          <BarChart3 className="w-4 h-4 text-cyan-400" />
-          Analytics
-        </button>
-        <button
-          onClick={() => navigate('/profile')}
-          className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
-        >
-          <User className="w-4 h-4 text-purple-400" />
-          Profile
-        </button>
-      </nav>
-      
-      <div className="flex items-center gap-4">
-        {user.plan === 'free' && (
-          <button
-            onClick={() => setShowUpgrade(true)}
-            className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all"
-          >
-            <Crown className="w-4 h-4" />
-            Go Premium
-          </button>
-        )}
-        
-        <button
-          onClick={() => setShowNotifications(!showNotifications)}
-          className="relative p-2 hover:bg-gray-800 rounded-lg transition-colors"
-        >
-          <Bell className="w-6 h-6" />
-          {notifications.length > 0 && (
-            <span className="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
-          )}
-        </button>
-        
-        <button
-          onClick={() => navigate('/profile')}
-          className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-purple-500 rounded-full flex items-center justify-center font-bold hover:scale-110 transition-transform"
-        >
-          {user.name?.charAt(0).toUpperCase()}
-        </button>
-      </div>
-    </div>
-  </div>
-</header>
+            {/* Navigation Menu */}
+            <nav className="hidden md:flex items-center gap-2">
+              <button
+                onClick={() => navigate('/app')}
+                className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+              >
+                <BookOpen className="w-4 h-4" />
+                Courses
+              </button>
+              <button
+                onClick={() => navigate('/bookmarks')}
+                className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+              >
+                <Bookmark className="w-4 h-4 text-yellow-400" />
+                Bookmarks
+              </button>
+              <button
+                onClick={() => navigate('/challenges')}
+                className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+              >
+                <Trophy className="w-4 h-4 text-yellow-400" />
+                Challenges
+              </button>
+              <button
+                onClick={() => navigate('/analytics')}
+                className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+              >
+                <BarChart3 className="w-4 h-4 text-cyan-400" />
+                Analytics
+              </button>
+              <button
+                onClick={() => navigate('/profile')}
+                className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm"
+              >
+                <User className="w-4 h-4 text-purple-400" />
+                Profile
+              </button>
+            </nav>
+            
+            <div className="flex items-center gap-4">
+              {user.plan === 'free' && (
+                <button
+                  onClick={() => setShowUpgrade(true)}
+                  className="hidden sm:flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 px-4 py-2 rounded-lg font-semibold hover:from-purple-600 hover:to-pink-600 transition-all"
+                >
+                  <Crown className="w-4 h-4" />
+                  Go Premium
+                </button>
+              )}
+              
+              <button
+                onClick={() => setShowNotifications(!showNotifications)}
+                className="relative p-2 hover:bg-gray-800 rounded-lg transition-colors"
+              >
+                <Bell className="w-6 h-6" />
+                {notifications.length > 0 && (
+                  <span className="absolute top-1 right-1 w-2 h-2 bg-pink-500 rounded-full"></span>
+                )}
+              </button>
+              
+              <button
+                onClick={() => navigate('/profile')}
+                className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-purple-500 rounded-full flex items-center justify-center font-bold hover:scale-110 transition-transform"
+              >
+                {user.name?.charAt(0).toUpperCase()}
+              </button>
+            </div>
+          </div>
+        </div>
+      </header>
 
       {/* Notifications Panel */}
       {showNotifications && (
@@ -570,8 +589,7 @@ const MindStrideApp = () => {
                 <TrendingUp className="w-10 h-10 text-cyan-400" />
               </div>
             </div>
-            
-            <div className="bg-gradient-to-br from-orange-500/20 to-orange-500/5 border border-orange-500/20 rounded-xl p-6">
+<div className="bg-gradient-to-br from-orange-500/20 to-orange-500/5 border border-orange-500/20 rounded-xl p-6">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-400 text-sm">Daily Streak</p>
@@ -606,11 +624,13 @@ const MindStrideApp = () => {
           </div>
         )}
 
+        {/* Search Filter */}
+        <SearchFilter 
+          courses={learningContent} 
+          onFilteredResults={setFilteredCourses} 
+        />
+
         {/* All Courses */}
-		<SearchFilter 
-  courses={learningContent} 
-  onFilteredResults={setFilteredCourses} 
-/>
         <div>
           <h3 className="text-2xl font-bold mb-4">All Courses</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -625,32 +645,29 @@ const MindStrideApp = () => {
                 }`}
               >
                 <div className="flex items-start justify-between mb-3">
-  <span className="text-xs font-semibold text-cyan-400">{course.category}</span>
-
-  {/* Bookmark Icon */}
-  <button
-    onClick={(e) => {
-      e.stopPropagation(); // prevent opening course
-      toggleBookmark(course.id);
-    }}
-    className="p-1 hover:bg-gray-800 rounded-lg transition-colors"
-  >
-    <Bookmark className="w-5 h-5 text-yellow-400" />
-  </button>
-</div>
-
-  {/* Bookmark Icon */}
-  <button
-    onClick={(e) => {
-      e.stopPropagation(); // prevent opening course
-      toggleBookmark(course.id);
-    }}
-    className="p-1 hover:bg-gray-800 rounded-lg transition-colors"
-  >
-    <Bookmark className={`w-5 h-5 ${isBookmarked ? "text-yellow-400 fill-yellow-400" : "text-gray-500"}`} />
-
-  </button>
-</div>
+                  <span className="text-xs font-semibold text-cyan-400">{course.category}</span>
+                  <div className="flex items-center gap-2">
+                    {/* Bookmark Icon */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        toggleBookmark(course.id);
+                      }}
+                      className="p-1 hover:bg-gray-800 rounded transition-colors"
+                    >
+                      <Bookmark 
+                        className={`w-5 h-5 ${
+                          isBookmarked(course.id) 
+                            ? 'fill-yellow-400 text-yellow-400' 
+                            : 'text-gray-400'
+                        }`}
+                      />
+                    </button>
+                    {userProgress[course.id]?.completed && (
+                      <CheckCircle className="w-5 h-5 text-green-500" />
+                    )}
+                  </div>
+                </div>
                 <h4 className="font-bold text-lg mb-2">{course.title}</h4>
                 <p className="text-gray-400 text-sm mb-3">{course.duration} • {course.difficulty}</p>
                 <div className="flex items-center gap-2">
@@ -665,16 +682,17 @@ const MindStrideApp = () => {
             ))}
           </div>
         </div>
-		{/* Bottom Navigation Bar */}
-<div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 py-4 flex justify-center">
-  <button
-    onClick={() => navigate("/bookmarks")}
-    className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-purple-500 text-white px-6 py-3 rounded-full font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all transform hover:scale-105 shadow-lg"
-  >
-    <Bookmark className="w-5 h-5" />
-    My Bookmarks
-  </button>
-</div>
+      </div>
+
+      {/* Bottom Navigation Bar */}
+      <div className="fixed bottom-0 left-0 right-0 bg-gray-900 border-t border-gray-800 py-4 flex justify-center z-40">
+        <button
+          onClick={() => navigate("/bookmarks")}
+          className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-purple-500 text-white px-6 py-3 rounded-full font-semibold hover:from-cyan-600 hover:to-purple-600 transition-all transform hover:scale-105 shadow-lg"
+        >
+          <Bookmark className="w-5 h-5" />
+          My Bookmarks ({bookmarks.length})
+        </button>
       </div>
     </div>
   );
