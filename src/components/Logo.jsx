@@ -1,13 +1,28 @@
 // src/components/Logo.jsx
 import React from "react";
 
-const Logo = ({ size = 64, className = "" }) => {
-  const strokeWidth = 1.6;
+/**
+ * Brain + lightning logo component.
+ *
+ * Props:
+ *  - size (number)         : px size (width and height). Default 72.
+ *  - strokeWidth (number)  : brain outline stroke width. Default 1.8
+ *  - brainColor (string)   : cyan brain color. Default '#2CE7E1'
+ *  - boltColor (string)    : purple bolt color. Default '#C57CFF'
+ *  - className (string)    : optional wrapper className
+ */
+const Logo = ({
+  size = 72,
+  strokeWidth = 1.8,
+  brainColor = "#2CE7E1",
+  boltColor = "#C57CFF",
+  className = "",
+}) => {
   return (
     <div
       className={`flex items-center justify-center ${className}`}
-      aria-hidden="true"
       style={{ width: size, height: size }}
+      aria-hidden="true"
     >
       <svg
         viewBox="0 0 64 64"
@@ -17,26 +32,46 @@ const Logo = ({ size = 64, className = "" }) => {
         role="img"
         aria-label="MindStride logo"
       >
-        {/* Brain outline */}
-        <g fill="none" stroke="#2CE7E1" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 18c-3 0-6 3-6 7 0 3 1 6 4 8M44 18c3 0 6 3 6 7 0 3-1 6-4 8" />
-          <path d="M32 10c-5 0-10 4-10 9 0 1 .2 2 .5 2.8M32 10c5 0 10 4 10 9 0 1-.2 2-.5 2.8" />
-          <path d="M22 42c0 3 5 6 10 6s10-3 10-6" />
-          <path d="M18 29c-1 6 1 10 6 12" />
-          <path d="M46 29c1 6-1 10-6 12" />
+        {/* Outer brain shape */}
+        <g fill="none" stroke={brainColor} strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round">
+          {/* left lobe */}
+          <path d="M19 20c-3.5 0-6.6 2.6-7.4 6.1-.9 4 0 7.8 3 10 2 1.4 3 3.6 3 6 0 4 3.5 7 8 7 2.6 0 4.8-.7 6-1.6" />
+          {/* right lobe */}
+          <path d="M45 20c3.5 0 6.6 2.6 7.4 6.1.9 4 0 7.8-3 10-2 1.4-3 3.6-3 6 0 4-3.5 7-8 7-2.6 0-4.8-.7-6-1.6" />
+          {/* top connector */}
+          <path d="M19 20c3-6 9-9 13-9 6 0 12 4 14 9" />
+          {/* bottom connector */}
+          <path d="M20 48c2-2 4-3 6-3 4 0 6 3 9 3s5-3 9-3c2 0 4 1 6 3" />
         </g>
 
-        {/* Inner lines */}
-        <g fill="none" stroke="#2CE7E1" strokeWidth={strokeWidth - 0.4} strokeLinecap="round" strokeLinejoin="round" opacity="0.9">
-          <path d="M26 18c0 3-1 5-4 7" />
-          <path d="M38 18c0 3 1 5 4 7" />
-          <path d="M29 44c0-2 1-4 3-5" />
+        {/* inner vein/curves for detail */}
+        <g fill="none" stroke={brainColor} strokeWidth={strokeWidth - 0.6} strokeLinecap="round" strokeLinejoin="round" opacity="0.92">
+          <path d="M24 26c-1 2-1 4 1 6s4 3 6 3" />
+          <path d="M40 26c1 2 1 4-1 6s-4 3-6 3" />
+          <path d="M30 18c0 2-1 3-2 4" />
+          <path d="M34 18c0 2 1 3 2 4" />
         </g>
 
-        {/* Small lightning/shock */}
-        <g transform="translate(44,8) rotate(10)">
-          <path d="M4 0 L0 10 L5 9 L2 18" fill="none" stroke="#C57CFF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
-          <polygon points="4,0 6,0 2,6" fill="#C57CFF" opacity="0.95" />
+        {/* subtle inner fill using low-opacity cyan to give depth */}
+        <g>
+          <ellipse cx="28" cy="36" rx="6" ry="5" fill={brainColor} opacity="0.06" />
+          <ellipse cx="38" cy="36" rx="6" ry="5" fill={brainColor} opacity="0.06" />
+        </g>
+
+        {/* Lightning / shock accent (top-right) */}
+        <g transform="translate(40,6) rotate(12)">
+          {/* bolt shadow */}
+          <path
+            d="M6 0 L0 12 L5 11 L2 22"
+            fill="none"
+            stroke={boltColor}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            opacity="0.98"
+          />
+          {/* small filled triangle tip to make it look sharp */}
+          <polygon points="6,0 8,0 3,7" fill={boltColor} opacity="0.98" />
         </g>
       </svg>
     </div>
