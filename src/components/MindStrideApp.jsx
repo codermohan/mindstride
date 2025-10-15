@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bookmark } from "lucide-react";
-import SearchFilter from './SearchFilter';
+//import SbbbearchFilter from './SearchFilter';
+import SearchFilter from "./SearchFilter";
+
 import { 
   Bell, Brain, BookOpen, TrendingUp, Star, Zap, CheckCircle, X, 
-  LogOut, Crown, PlayCircle, FastForward, Trophy, BarChart3, User 
+  LogOut, Crown, PlayCircle, FastForward, Trophy, BarChart3, User, Award 
 } from 'lucide-react';
 
 const MindStrideApp = () => {
@@ -343,16 +345,42 @@ const MindStrideApp = () => {
               </div>
             </div>
             
-            <button
-              onClick={() => {
-                showAdBeforeContent();
-                setTimeout(() => completeCourse(selectedCourse.id), user.plan === 'free' ? 5000 : 0);
-              }}
-              className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-600 transition-all transform hover:scale-105 flex items-center justify-center gap-2"
-            >
-              <CheckCircle className="w-5 h-5" />
-              {user.plan === 'free' ? 'Watch Ad & Complete' : 'Mark as Completed'}
-            </button>
+            <div className="space-y-3">
+  {/* Complete Course Button */}
+  <button
+    onClick={() => {
+      showAdBeforeContent();
+      setTimeout(() => completeCourse(selectedCourse.id), user.plan === 'free' ? 5000 : 0);
+    }}
+    className="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-4 rounded-xl font-semibold hover:from-green-600 hover:to-emerald-600 transition-all transform hover:scale-105 flex items-center justify-center gap-2"
+  >
+    <CheckCircle className="w-5 h-5" />
+    {user.plan === 'free' ? 'Watch Ad & Complete' : 'Mark as Completed'}
+  </button>
+
+  {/* Quiz & Review Buttons */}
+  <div className="flex gap-3">
+    <button
+      onClick={() => navigate('/quiz', { 
+        state: { courseId: selectedCourse.id, courseName: selectedCourse.title } 
+      })}
+      className="flex-1 bg-purple-500 hover:bg-purple-600 py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+    >
+      <Brain className="w-5 h-5" />
+      Take Quiz
+    </button>
+    
+    <button
+      onClick={() => navigate('/reviews', { 
+        state: { courseId: selectedCourse.id, courseName: selectedCourse.title } 
+      })}
+      className="flex-1 bg-cyan-500 hover:bg-cyan-600 py-3 rounded-xl font-semibold transition-colors flex items-center justify-center gap-2"
+    >
+      <Star className="w-5 h-5" />
+      Reviews
+    </button>
+  </div>
+</div>
           </div>
         </div>
       </div>
@@ -415,6 +443,12 @@ const MindStrideApp = () => {
                 <User className="w-4 h-4 text-purple-400" />
                 Profile
               </button>
+			  <button
+				onClick={() => navigate('/certificates')}
+				className="px-4 py-2 rounded-lg hover:bg-gray-800 transition-colors flex items-center gap-2 text-sm">
+				<Award className="w-4 h-4 text-yellow-400" />
+				Certificates
+			</button>
             </nav>
             
             <div className="flex items-center gap-4">
